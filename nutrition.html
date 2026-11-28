@@ -134,6 +134,35 @@
         .qz-e { margin: 0; padding-left: calc(1.6em + var(--space-2)); }
         .qz-r { color: var(--color-brand-secondary); }
 
+        /* Réponses cachées une par une (boutons ajoutés par le script) */
+        .qz-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin: 0 0 var(--space-4); }
+        .qz-tools p { margin: 0; }
+        .qz-reveal {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: var(--size-tap-min);
+            padding: var(--space-2) var(--space-4);
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-small);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-brand-secondary);
+            background: rgba(69,227,198,.08);
+            border: 1px solid rgba(69,227,198,.28);
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color var(--motion-duration-base) var(--motion-easing-standard),
+                        color var(--motion-duration-base) var(--motion-easing-standard),
+                        border-color var(--motion-duration-base) var(--motion-easing-standard);
+        }
+        .qz-reveal:hover { color: var(--color-text-inverse); background: var(--color-brand-secondary); border-color: transparent; }
+        .qz-reveal[aria-expanded="true"] { color: var(--color-text-secondary); background: transparent; border-color: var(--color-border-default); }
+        .qz-reveal[aria-expanded="true"]:hover { color: var(--color-text-primary); background: rgba(124,131,255,.14); border-color: var(--color-brand-primary); }
+        .qz-item .qz-reveal { margin: var(--space-1) 0 0 calc(1.6em + var(--space-2)); }
+        .qz-reveal + .qz-e { margin-top: var(--space-3); }
+
         /* ----- Astuces : une par bloc, dans l'ordre ----- */
         .astuces { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin: 0; padding: 0; max-width: none; }
         .astuces li { margin: 0; }
@@ -172,7 +201,8 @@
             .sos-line { padding: var(--space-3) var(--space-4); }
         }
         @media print {
-            .qz-entrees, .qz-card, .xpr-nav, .page-nav { display: none !important; }
+            .qz-entrees, .qz-card, .xpr-nav, .page-nav, .qz-tools, .qz-reveal { display: none !important; }
+            .qz-corrige .qz-e[hidden] { display: block !important; }
         }
     </style>
 </head>
@@ -266,8 +296,13 @@
             <!-- CORRIGÉ = source unique du quiz.
                  Pour modifier une question, ne toucher qu'ici : affirmation (.qz-a),
                  réponse (.qz-r, « Vrai. » ou « Faux. ») et explication (.qz-x).
-                 Texte transmis par la soignante : toute modification lui est soumise. -->
+                 Texte transmis par la soignante : toute modification lui est soumise.
+                 Les boutons « Voir la réponse » sont ajoutés par le script : sans JavaScript, tout reste affiché. -->
             <h3 id="corrige" tabindex="-1">Les réponses</h3>
+            <div class="qz-tools" id="qz-tools" hidden>
+                <p>Devine d'abord, puis affiche la réponse.</p>
+                <button type="button" class="qz-reveal" id="qz-all">Voir toutes les réponses</button>
+            </div>
             <ol class="qz-corrige" id="qz-source" role="list">
                 <li class="qz-item">
                     <p class="qz-a">Il n'est pas nécessaire de manger de la viande à chaque repas.</p>
@@ -317,11 +352,11 @@
             <span class="eyebrow">Recettes</span>
             <h2>Idées cuisine équilibrée</h2>
             <p>Sur le site Manger Bouger&nbsp;: plein d'idées de recettes.</p>
-            <!-- LIEN À ACTIVER dès le retour du site Manger Bouger.
-                 Vérifié le 28/11/2026 : les recettes répondent « Site en maintenance » (erreur 503).
-                 Lien prévu : <a class="res-pill" href="https://www.mangerbouger.fr/manger-mieux/la-fabrique-a-menus/recettes" target="_blank" rel="noopener">Les recettes de Manger Bouger</a>
-                 Une fois activé, supprimer le paragraphe « en maintenance » ci-dessous. -->
-            <p class="small">Le site Manger Bouger est en maintenance en ce moment&nbsp;: on ajoute le lien vers ses recettes dès qu'il est de retour.</p>
+            <!-- Le 28/11/2026, cette page de recettes répondait encore « Site en maintenance » (erreur 503).
+                 Lien activé à la demande, à revérifier avant la mise en ligne. -->
+            <div class="res-links">
+                <a class="res-pill" href="https://www.mangerbouger.fr/manger-mieux/la-fabrique-a-menus/recettes" target="_blank" rel="noopener">Les recettes du site Manger Bouger</a>
+            </div>
         </section>
 
         <!-- III. ASTUCES -->
@@ -459,9 +494,60 @@
          recharger la page remet la partie à zéro. */
     (function () {
         var source = document.getElementById('qz-source');
+        if (!source) return;
+
+        /* 1. Corrigé : chaque réponse est cachée derrière son bouton « Voir la réponse ».
+              Sans JavaScript, rien n'est caché. */
+        var toggles  = [];
+        var tools    = document.getElementById('qz-tools');
+        var allBtn   = document.getElementById('qz-all');
+
+        function setOpen(t, open) {
+            t.panel.hidden = !open;
+            t.btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            t.btn.textContent = open ? 'Cacher la réponse' : 'Voir la réponse';
+        }
+        function allOpen() {
+            return toggles.every(function (t) { return !t.panel.hidden; });
+        }
+        function syncAll() {
+            if (allBtn) allBtn.textContent = allOpen() ? 'Cacher toutes les réponses' : 'Voir toutes les réponses';
+        }
+        function showAll() {
+            toggles.forEach(function (t) { setOpen(t, true); });
+            syncAll();
+        }
+
+        Array.prototype.forEach.call(source.querySelectorAll('.qz-item'), function (item, n) {
+            var aff = item.querySelector('.qz-a');
+            var rep = item.querySelector('.qz-e');
+            if (!aff || !rep) return;
+            aff.id = aff.id || 'qz-a-' + (n + 1);
+            rep.id = rep.id || 'qz-e-' + (n + 1);
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'qz-reveal';
+            btn.setAttribute('aria-controls', rep.id);
+            btn.setAttribute('aria-describedby', aff.id); // le lecteur d'écran dit de quelle affirmation il s'agit
+            item.insertBefore(btn, rep);
+            var t = { btn: btn, panel: rep };
+            toggles.push(t);
+            setOpen(t, false);
+            btn.addEventListener('click', function () { setOpen(t, t.panel.hidden); syncAll(); });
+        });
+        if (toggles.length && tools && allBtn) {
+            allBtn.addEventListener('click', function () {
+                var open = !allOpen();
+                toggles.forEach(function (t) { setOpen(t, open); });
+                syncAll();
+            });
+            tools.hidden = false;
+        }
+
+        /* 2. Le quiz */
         var app = document.getElementById('qz');
         var startBtn = document.getElementById('qz-start');
-        if (!source || !app || !startBtn) return;
+        if (!app || !startBtn) return;
 
         var questions = [];
         var items = source.querySelectorAll('.qz-item');
@@ -574,7 +660,9 @@
         });
         replay.addEventListener('click', newGame);
         review.addEventListener('click', function () {
+            // Après une partie, toutes les réponses s'affichent.
             // Le lien fait défiler jusqu'au corrigé ; on y place aussi le focus clavier.
+            showAll();
             setTimeout(function () { corrige.focus(); }, 0);
         });
 
