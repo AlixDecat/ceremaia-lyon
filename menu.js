@@ -51,9 +51,10 @@
     }
 
     // L'ado-XPR : sur petit écran le menu interne défile, on y centre l'entrée active
+    // (aria-current="page", ou "true" sur une sous-page comme Nutrition)
     function centerXprNav() {
         var xnav = document.querySelector('.xpr-nav');
-        var cur = xnav && xnav.querySelector('[aria-current="page"]');
+        var cur = xnav && xnav.querySelector('[aria-current]');
         if (!cur || xnav.scrollWidth <= xnav.clientWidth) return;
         xnav.scrollLeft = cur.offsetLeft - (xnav.clientWidth - cur.offsetWidth) / 2;
     }

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition · Vie pratique · L'ado-XPR · CEREMAIA Lyon</title>
+    <link rel="stylesheet" href="styles.css?v=8">
+    <style>
+        /* ---------- Page Nutrition (L'ado-XPR > Vie pratique) ---------- */
+        [hidden] { display: none !important; }
+
+        .page-nav { margin: 0 0 var(--space-6); }
+        .page-nav a.chip { min-height: var(--size-tap-min); }
+
+        .feature-card p + p { margin-top: var(--space-3); }
+
+        /* Liens ressources (même gabarit que la page Ressources) */
+        .res-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+        .res-pill {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: var(--component-chip-height);
+            font-size: var(--font-size-small);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-brand-secondary);
+            background: rgba(69,227,198,.08);
+            border: 1px solid rgba(69,227,198,.28);
+            border-radius: var(--component-chip-radius);
+            padding: var(--space-2) var(--component-chip-padding-x);
+            transition: background-color var(--motion-duration-base) var(--motion-easing-standard),
+                        color var(--motion-duration-base) var(--motion-easing-standard),
+                        border-color var(--motion-duration-base) var(--motion-easing-standard);
+        }
+        .res-pill::before { content: ""; position: absolute; inset: -4px; border-radius: inherit; }
+        .res-pill:hover {
+            color: var(--color-text-inverse);
+            background: var(--color-brand-secondary);
+            border-color: transparent;
+            text-decoration: none;
+        }
+
+        /* ----- Quiz « Info ou intox » ----- */
+        .qz-entrees { margin: 0 0 var(--space-8); }
+        .qz-card {
+            max-width: 760px;
+            margin: 0 0 var(--space-8);
+            padding: clamp(20px, 4vw, 32px);
+            background: var(--color-surface-alt);
+            border: 1px solid var(--color-border-default);
+            border-radius: var(--radius-lg);
+        }
+        .qz-step {
+            margin: 0 0 var(--space-3);
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-small);
+            font-weight: var(--font-weight-bold);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--color-brand-secondary);
+        }
+        .qz-affirmation {
+            margin: 0 0 var(--space-6);
+            font-family: var(--font-family-display);
+            font-size: clamp(20px, 3.4vw, 24px);
+            font-weight: var(--font-weight-semibold);
+            line-height: 1.3;
+            color: var(--color-text-primary);
+        }
+        .qz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+        .qz-choice {
+            min-height: 56px;
+            padding: var(--space-2) var(--space-4);
+            font-family: var(--font-family-display);
+            font-size: 18px;
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text-primary);
+            background: var(--color-surface);
+            border: 2px solid var(--color-brand-primary);
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color var(--motion-duration-base) var(--motion-easing-standard);
+        }
+        .qz-choice:hover:not(:disabled) { background: rgba(124,131,255,.20); }
+        .qz-choice:disabled { cursor: default; opacity: .5; }
+        .qz-choice.is-chosen { opacity: 1; color: var(--color-text-inverse); background: var(--color-brand-primary); border-color: transparent; }
+        .qz-choice .qz-tag { display: block; font-family: var(--font-family-base); font-size: var(--font-size-meta); font-weight: var(--font-weight-semibold); }
+
+        .qz-feedback {
+            margin-top: var(--space-6);
+            padding: var(--space-5);
+            border: 1px solid var(--color-border-default);
+            border-radius: var(--radius-md);
+            background: var(--color-surface);
+        }
+        .qz-feedback.is-ok { border-color: rgba(88,225,166,.55); background: rgba(88,225,166,.08); }
+        .qz-feedback.is-ko { border-color: rgba(255,206,122,.55); background: rgba(255,206,122,.07); }
+        .qz-verdict {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin: 0 0 var(--space-3);
+            font-family: var(--font-family-display);
+            font-size: 18px;
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text-primary);
+        }
+        .qz-verdict .ic { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill); font-size: 16px; line-height: 1; }
+        .is-ok .qz-verdict .ic { background: var(--color-state-success); color: var(--color-text-inverse); }
+        .is-ko .qz-verdict .ic { background: var(--color-state-warning); color: var(--color-text-inverse); }
+        .qz-explication p { margin: 0 0 var(--space-4); }
+
+        .qz-score {
+            margin: 0 0 var(--space-6);
+            font-size: clamp(22px, 4vw, 28px);
+            color: var(--color-text-primary);
+        }
+
+        /* Corrigé : même contenu que le quiz (le script le lit ici) */
+        #corrige { margin: 0 0 var(--space-4); color: var(--color-text-primary); }
+        .qz-corrige { list-style: none; counter-reset: qz; display: grid; gap: var(--space-3); margin: 0; padding: 0; max-width: none; }
+        .qz-item {
+            counter-increment: qz;
+            margin: 0;
+            padding: var(--space-5);
+            background: var(--color-surface-alt);
+            border: 1px solid var(--color-border-subtle);
+            border-radius: var(--radius-lg);
+        }
+        .qz-a { display: flex; gap: var(--space-2); margin: 0 0 var(--space-2); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+        .qz-a::before { content: counter(qz) "."; flex: none; min-width: 1.6em; color: var(--color-brand-secondary); font-family: var(--font-family-display); }
+        .qz-e { margin: 0; padding-left: calc(1.6em + var(--space-2)); }
+        .qz-r { color: var(--color-brand-secondary); }
+
+        /* Réponses cachées une par une (boutons ajoutés par le script) */
+        .qz-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin: 0 0 var(--space-4); }
+        .qz-tools p { margin: 0; }
+        .qz-reveal {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: var(--size-tap-min);
+            padding: var(--space-2) var(--space-4);
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-small);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-brand-secondary);
+            background: rgba(69,227,198,.08);
+            border: 1px solid rgba(69,227,198,.28);
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color var(--motion-duration-base) var(--motion-easing-standard),
+                        color var(--motion-duration-base) var(--motion-easing-standard),
+                        border-color var(--motion-duration-base) var(--motion-easing-standard);
+        }
+        .qz-reveal:hover { color: var(--color-text-inverse); background: var(--color-brand-secondary); border-color: transparent; }
+        .qz-reveal[aria-expanded="true"] { color: var(--color-text-secondary); background: transparent; border-color: var(--color-border-default); }
+        .qz-reveal[aria-expanded="true"]:hover { color: var(--color-text-primary); background: rgba(124,131,255,.14); border-color: var(--color-brand-primary); }
+        .qz-item .qz-reveal { margin: var(--space-1) 0 0 calc(1.6em + var(--space-2)); }
+        .qz-reveal + .qz-e { margin-top: var(--space-3); }
+
+        /* ----- Astuces : une par bloc, dans l'ordre ----- */
+        .astuces { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin: 0; padding: 0; max-width: none; }
+        .astuces li { margin: 0; }
+        .astuces h3 { margin: 0 0 var(--space-2); color: var(--color-text-primary); }
+
+        /* ----- Encadré corticoïdes ----- */
+        .encadre {
+            background:
+                radial-gradient(420px 220px at 100% 0%, rgba(180,156,255,.20), transparent 65%),
+                var(--color-surface-alt);
+            border: 1px solid rgba(180,156,255,.45);
+            border-left: 4px solid var(--color-accent-violet-soft);
+        }
+        .encadre .eyebrow { color: var(--color-accent-violet-soft); }
+
+        /* ----- Ligne d'écoute TCA (gabarit des lignes 3018 / 3114) ----- */
+        .sos-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-3);
+            background: rgba(69,227,198,.08);
+            border: 1px solid rgba(69,227,198,.30);
+            border-radius: var(--radius-lg);
+            padding: var(--space-3) var(--space-6);
+            margin: var(--space-4) 0 0;
+        }
+        .sos-line p { margin: 0; flex: 1 1 260px; color: var(--color-text-primary); font-weight: 600; }
+        .sos-line p .small { display: block; margin-top: var(--space-1); font-weight: var(--font-weight-medium); }
+        .sos-line .num { font-family: var(--font-family-display); font-weight: 700; font-size: var(--font-size-h2); color: var(--color-brand-secondary); white-space: nowrap; }
+        .sos-line .num a { color: inherit; display: inline-flex; align-items: center; min-height: var(--size-tap-min); }
+        .sos-line .num a:hover { text-decoration: none; opacity: .85; }
+
+        @media (max-width: 480px) {
+            .qz-choice { min-height: 64px; }
+            .sos-line { padding: var(--space-3) var(--space-4); }
+        }
+        @media print {
+            .qz-entrees, .qz-card, .xpr-nav, .page-nav, .qz-tools, .qz-reveal { display: none !important; }
+            .qz-corrige .qz-e[hidden] { display: block !important; }
+        }
+    </style>
+</head>
+<body class="page-xpr">
+    <header>
+        <div class="logo-container">
+            <img src="images/banniere.png" alt="CEREMAIA Lyon" class="logo">
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="about.html">À propos</a></li>
+                <li><a href="maladies.html">Les maladies</a></li>
+                <li><a href="recherche.html">La Recherche</a></li>
+                <li><a href="actualites.html">Actualités et événements</a></li>
+                <li><a href="ado-xpr.html" class="active">L'ado-XPR (Espace jeunes)</a></li>
+                <li><a href="contacts.html">Contacts et Consultations</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <nav class="xpr-nav" aria-label="Menu L'ado-XPR">
+            <a class="xpr-brand" href="ado-xpr.html" aria-label="L'ado-XPR, accueil de l'espace jeunes"><span class="full">L'ado-XPR</span><span class="short" aria-hidden="true">XPR</span></a>
+            <a href="parole-ados.html">Récits</a>
+            <a href="repondre.html">Répondre</a>
+            <a href="comprendre.html">Comprendre</a>
+            <a href="vie-pratique.html" class="active" aria-current="true">Pratique</a>
+            <a href="soutien-psy.html">Aide</a>
+        </nav>
+
+        <p class="breadcrumb"><a href="vie-pratique.html">← Vie pratique</a></p>
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-inner">
+                <span class="eyebrow">Vie pratique · Nutrition</span>
+                <h1>L'alimentation, se faire plaisir en mangeant sain</h1>
+            </div>
+        </section>
+
+            <dl class="trust-block">
+                <div><dt>Sources</dt><dd><a href="https://www.santepubliquefrance.fr/nutrition-et-activite-physique/brochure/50-petites-astuces-pour-manger-mieux-et-bouger-plus" target="_blank" rel="noopener">Santé publique France · Manger Bouger</a> <span class="sep">·</span> <a href="https://www.fai2r.org/vie-quotidienne/corticotherapie/#anchor2" target="_blank" rel="noopener">FAI²R</a> <span class="sep">·</span> <a href="https://www.ffab.fr/500-ligne-tca-nouveau-numero" target="_blank" rel="noopener">FFAB</a></dd></div>
+                <div><dt>Proposé par</dt><dd>L'équipe soignante du CEREMAIA Lyon</dd></div>
+            </dl>
+
+        <nav class="chips-row page-nav" aria-label="Sur cette page">
+            <a class="chip" href="#info-intox">Info ou intox&nbsp;?</a>
+            <a class="chip" href="#idees-cuisine">Idées cuisine</a>
+            <a class="chip" href="#astuces">Manger sain et pas cher</a>
+            <a class="chip" href="#corticoides">Et les corticoïdes&nbsp;?</a>
+            <a class="chip" href="#ressources">Ressources</a>
+            <a class="chip" href="#besoin-d-aide">Besoin d'en parler&nbsp;?</a>
+        </nav>
+
+        <!-- I. INFO OU INTOX : QUIZ VRAI / FAUX -->
+        <section id="info-intox">
+            <span class="eyebrow">Vrai ou faux&nbsp;?</span>
+            <h2>Info ou intox, teste tes connaissances</h2>
+            <p>10 affirmations, à toi de dire si c'est vrai ou faux. Pas de chrono, et tes réponses ne sont enregistrées nulle part.</p>
+            <div class="hero-cta qz-entrees">
+                <button type="button" class="btn btn-primary" id="qz-start" hidden>Jouer au quiz</button>
+                <a class="btn btn-secondary" href="#corrige">Lire les réponses</a>
+            </div>
+
+            <!-- Le quiz : affiché par le script. Sans JavaScript, le corrigé ci-dessous reste lisible. -->
+            <div class="qz-card" id="qz" hidden>
+                <div id="qz-question">
+                    <h3 class="qz-step" id="qz-step" tabindex="-1">Question 1 sur 10</h3>
+                    <p class="qz-affirmation" id="qz-affirmation"></p>
+                    <div class="qz-choices" role="group" aria-label="Ta réponse">
+                        <button type="button" class="qz-choice" data-choix="vrai">Vrai</button>
+                        <button type="button" class="qz-choice" data-choix="faux">Faux</button>
+                    </div>
+                    <div class="qz-feedback" id="qz-feedback" tabindex="-1" hidden>
+                        <p class="qz-verdict"><span class="ic" id="qz-icon" aria-hidden="true"></span><span id="qz-verdict"></span></p>
+                        <div class="qz-explication" id="qz-explication"></div>
+                        <button type="button" class="btn btn-primary" id="qz-next">Question suivante</button>
+                    </div>
+                </div>
+                <div id="qz-result" hidden>
+                    <span class="eyebrow">Résultat</span>
+                    <h3 class="qz-score" id="qz-score" tabindex="-1"></h3>
+                    <div class="hero-cta">
+                        <a class="btn btn-secondary" href="#corrige" id="qz-review">Revoir les réponses</a>
+                        <button type="button" class="btn btn-primary" id="qz-replay">Rejouer</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CORRIGÉ = source unique du quiz.
+                 Pour modifier une question, ne toucher qu'ici : affirmation (.qz-a),
+                 réponse (.qz-r, « Vrai. » ou « Faux. ») et explication (.qz-x).
+                 Texte transmis par la soignante : toute modification lui est soumise.
+                 Les boutons « Voir la réponse » sont ajoutés par le script : sans JavaScript, tout reste affiché. -->
+            <h3 id="corrige" tabindex="-1">Les réponses</h3>
+            <div class="qz-tools" id="qz-tools" hidden>
+                <p>Devine d'abord, puis affiche la réponse.</p>
+                <button type="button" class="qz-reveal" id="qz-all">Voir toutes les réponses</button>
+            </div>
+            <ol class="qz-corrige" id="qz-source" role="list">
+                <li class="qz-item">
+                    <p class="qz-a">Il n'est pas nécessaire de manger de la viande à chaque repas.</p>
+                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Notre organisme ne nécessite qu'une portion de 100&nbsp;g de viande, poisson ou œuf par jour (soit un steak, un filet de poisson, 2&nbsp;œufs). On peut aussi trouver des protéines végétales (lentilles, haricots blancs ou rouges, flageolets, pois chiches et pois cassés, amandes, avoine, quinoa).</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Il est préférable de prendre des boissons light pour maigrir.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Bien que sans sucre, elles entretiennent le goût sucré et incitent à consommer des produits sucrés.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Sauter les repas fait maigrir.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">L'organisme est en manque&nbsp;: au moment d'un nouvel apport alimentaire il augmentera sa constitution de réserve (et donc de graisse). Cela crée des déséquilibres alimentaires.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Les légumes surgelés peuvent être aussi intéressants sur le plan nutritionnel que les légumes frais.</p>
+                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Les légumes surgelés sont souvent surgelés rapidement après récolte et conservent une grande partie de leurs nutriments. Ils sont tout à fait intéressants au quotidien.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">L'alcool fait grossir.</p>
+                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Un gramme d'alcool = 7&nbsp;kcal alors qu'un gramme de glucide = 4&nbsp;kcal.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Prendre des vitamines en complément permet d'éviter de tomber malade.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Les compléments vitaminiques ne sont pas des boucliers anti-maladies. Ils peuvent être utiles dans certaines situations spécifiques, mais ne remplacent pas une alimentation variée et ne préviennent pas systématiquement les infections.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Les jus de fruits peuvent m'apporter ma ration de fruits&nbsp;?</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Même 100&nbsp;% pur jus, sans sucre ajouté, cela ne compte pas comme une portion de fruit dans les repères officiels français car très sucrés et pauvres en fibres.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Manger du gras fait forcément grossir.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Les lipides sont indispensables pour les cellules, notamment du cerveau. Il faut plutôt privilégier les graisses d'origine végétale (huile d'olive, de colza, de noix) qu'animale (beurre) et en prendre en petite quantité, chaque jour.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Manger lentement peut aider à mieux percevoir les sensations de satiété (= quand on n'a plus faim).</p>
+                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Manger lentement, en se concentrant sur le repas sans distraction, va permettre au cerveau de mieux nous informer quand il est temps d'arrêter de manger. Et en plus ça permet de mieux déguster&nbsp;!</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Le petit-déjeuner est le repas le plus important de la journée&nbsp;: si je le saute, c'est mauvais pour ma santé.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Le petit-déjeuner n'est pas une obligation universelle. Dans ce cas pense à prendre une tranche de pain/fruits secs ou fruit pour la matinée plutôt qu'une barre de céréales sucrée.</span></p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- II. IDÉES CUISINE -->
+        <section id="idees-cuisine">
+            <span class="eyebrow">Recettes</span>
+            <h2>Idées cuisine équilibrée</h2>
+            <p>Sur le site Manger Bouger&nbsp;: plein d'idées de recettes.</p>
+            <!-- Le 28/11/2026, cette page de recettes répondait encore « Site en maintenance » (erreur 503).
+                 Lien activé à la demande, à revérifier avant la mise en ligne. -->
+            <div class="res-links">
+                <a class="res-pill" href="https://www.mangerbouger.fr/manger-mieux/la-fabrique-a-menus/recettes" target="_blank" rel="noopener">Les recettes du site Manger Bouger</a>
+            </div>
+        </section>
+
+        <!-- III. ASTUCES -->
+        <section id="astuces">
+            <span class="eyebrow">Petit budget</span>
+            <h2>Astuces pour manger sain et pas cher</h2>
+            <ol class="astuces" role="list">
+                <li class="feature-card">
+                    <h3>Fruits et légumes</h3>
+                    <p>Privilégie les produits frais de saison, sinon en surgelés et en conserve.</p>
+                </li>
+                <li class="feature-card">
+                    <h3>Produits frais</h3>
+                    <p>Favorise les marques distributeurs, de même qualité et moins chers que les grandes marques.</p>
+                </li>
+                <li class="feature-card">
+                    <h3>Produits bruts</h3>
+                    <p>Préfère les produits bruts que les produits transformés, souvent plus chers et moins bons pour la santé.</p>
+                </li>
+                <li class="feature-card">
+                    <h3>Regarde la composition</h3>
+                    <p>Si trop d'ingrédients inconnus, il est peut-être préférable de passer son chemin.</p>
+                </li>
+                <li class="feature-card">
+                    <h3>Privilégie les féculents complets</h3>
+                    <p>Pâtes, riz, semoule, pain complet&nbsp;: plus riches en fibres, minéraux et vitamines.</p>
+                </li>
+                <li class="feature-card">
+                    <h3>Pense aux légumes secs</h3>
+                    <p>Lentilles, haricots blancs ou rouges, flageolets, pois chiches et pois cassés&nbsp;: naturellement riches en fibres et protéines végétales. Au moins deux fois par semaine&nbsp;!</p>
+                </li>
+                <li class="feature-card">
+                    <h3>Une petite faim&nbsp;?</h3>
+                    <p>Privilégie un pain complet ou un fruit ou une poignée de fruits secs.</p>
+                </li>
+                <li class="feature-card">
+                    <h3>Check le Nutri-Score</h3>
+                    <p>Il peut t'aider à choisir parmi plusieurs produits pour limiter la consommation de produits classés D et E. Les céréales sucrées du petit-déjeuner, les gâteaux, le chocolat, les crèmes desserts, les glaces, les biscuits apéritifs, la charcuterie et certains plats préparés contiennent souvent trop de sucre, de gras ou de sel.</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- IV. CORTICOÏDES : ENCADRÉ -->
+        <section id="corticoides" class="encadre">
+            <span class="eyebrow">Ton traitement</span>
+            <h2>Et les corticoïdes dans tout ça&nbsp;?</h2>
+            <div class="res-links">
+                <a class="res-pill" href="https://www.fai2r.org/vie-quotidienne/corticotherapie/#anchor2" target="_blank" rel="noopener">Alimentation et traitement par corticoïdes&nbsp;: la ressource FAI²R</a>
+            </div>
+        </section>
+
+        <!-- V. RESSOURCES -->
+        <section id="ressources">
+            <span class="eyebrow">Pour aller plus loin</span>
+            <h2>Ressources</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>50 petites astuces pour manger mieux et bouger plus</h3>
+                    <p>La brochure de 32 pages de Manger Bouger, pour des astuces.</p>
+                    <div class="res-links">
+                        <a class="res-pill" href="https://www.santepubliquefrance.fr/nutrition-et-activite-physique/brochure/50-petites-astuces-pour-manger-mieux-et-bouger-plus" target="_blank" rel="noopener">La brochure, sur Santé publique France</a>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3>Open Food Facts</h3>
+                    <p>Application pour connaître le score de tous mes produits.</p>
+                    <div class="res-links">
+                        <a class="res-pill" href="https://fr.openfoodfacts.org/application-mobile-open-food-facts" target="_blank" rel="noopener">L'appli Open Food Facts</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VI. BESOIN D'AIDE -->
+        <section id="besoin-d-aide">
+            <span class="eyebrow">Besoin d'en parler&nbsp;?</span>
+            <h2>Besoin d'aide&nbsp;? Des questions&nbsp;? Des problèmes&nbsp;?</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>Près de toi</h3>
+                    <p>L'infirmière scolaire, ton médecin traitant peuvent t'aider.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Points d'accueil écoute jeunes (PAEJ) et Maisons des adolescents (MDA)</h3>
+                    <p>Leur présentation complète est dans la rubrique Soutien psy.</p>
+                    <div class="res-links">
+                        <a class="res-pill" href="soutien-psy.html#ecoute-jeunes">Les PAEJ et les MDA, dans Soutien psy →</a>
+                    </div>
+                </div>
+            </div>
+            <div class="sos-line">
+                <span class="num"><a href="tel:+33969325900" aria-label="Appeler le 09 69 32 59 00">09&nbsp;69&nbsp;32&nbsp;59&nbsp;00</a></span>
+                <p>Ligne anonyme «&nbsp;Anorexie Boulimie Info Écoute&nbsp;»
+                    <span class="small">Numéro non surtaxé. Le lundi, mardi, jeudi et vendredi, de 16&nbsp;h à 18&nbsp;h (hors jours fériés). <a href="https://www.ffab.fr/500-ligne-tca-nouveau-numero" target="_blank" rel="noopener">En savoir plus sur le site de la FFAB →</a></span>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h2>CEREMAIA Lyon</h2>
+                <p>Centre de Référence des Maladies Auto-Inflammatoires et de l'Amylose inflammatoire. Filière FAI2R · Réseau ERN RITA.</p>
+            </div>
+            <div>
+                <h2>Naviguer</h2>
+                <ul>
+                    <li><a href="about.html">À propos</a></li>
+                    <li><a href="maladies.html">Les maladies</a></li>
+                    <li><a href="recherche.html">La Recherche</a></li>
+                    <li><a href="actualites.html">Actualités</a></li>
+                    <li><a href="ado-xpr.html">L'ado-XPR (Espace jeunes)</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Contact</h2>
+                <ul>
+                    <li>Hôpital de la Croix-Rousse, Lyon</li>
+                    <li>04 26 73 26 36</li>
+                    <li><a href="mailto:ceremaia.lyon@chu-lyon.fr">ceremaia.lyon@chu-lyon.fr</a></li>
+                </ul>
+            </div>
+        </div>
+        <p class="footer-urgence"><strong>En cas d'urgence, appelez le 15 (Samu) ou le 112.</strong> &nbsp;·&nbsp; © 2024-2026 CEREMAIA. Tous droits réservés.</p>
+    </footer>
+
+    <script src="menu.js?v=4" defer></script>
+    <script>
+    /* Quiz « Info ou intox ».
+       - Source unique : les questions sont lues dans le corrigé (#qz-source), jamais recopiées ici.
+       - Aucune collecte : pas de compte, pas de cookie, pas de stockage local, pas d'envoi au serveur.
+         Les réponses et le score ne vivent que dans les variables ci-dessous ;
+         recharger la page remet la partie à zéro. */
+    (function () {
+        var source = document.getElementById('qz-source');
+        if (!source) return;
+
+        /* 1. Corrigé : chaque réponse est cachée derrière son bouton « Voir la réponse ».
+              Sans JavaScript, rien n'est caché. */
+        var toggles  = [];
+        var tools    = document.getElementById('qz-tools');
+        var allBtn   = document.getElementById('qz-all');
+
+        function setOpen(t, open) {
+            t.panel.hidden = !open;
+            t.btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            t.btn.textContent = open ? 'Cacher la réponse' : 'Voir la réponse';
+        }
+        function allOpen() {
+            return toggles.every(function (t) { return !t.panel.hidden; });
+        }
+        function syncAll() {
+            if (allBtn) allBtn.textContent = allOpen() ? 'Cacher toutes les réponses' : 'Voir toutes les réponses';
+        }
+        function showAll() {
+            toggles.forEach(function (t) { setOpen(t, true); });
+            syncAll();
+        }
+
+        Array.prototype.forEach.call(source.querySelectorAll('.qz-item'), function (item, n) {
+            var aff = item.querySelector('.qz-a');
+            var rep = item.querySelector('.qz-e');
+            if (!aff || !rep) return;
+            aff.id = aff.id || 'qz-a-' + (n + 1);
+            rep.id = rep.id || 'qz-e-' + (n + 1);
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'qz-reveal';
+            btn.setAttribute('aria-controls', rep.id);
+            btn.setAttribute('aria-describedby', aff.id); // le lecteur d'écran dit de quelle affirmation il s'agit
+            item.insertBefore(btn, rep);
+            var t = { btn: btn, panel: rep };
+            toggles.push(t);
+            setOpen(t, false);
+            btn.addEventListener('click', function () { setOpen(t, t.panel.hidden); syncAll(); });
+        });
+        if (toggles.length && tools && allBtn) {
+            allBtn.addEventListener('click', function () {
+                var open = !allOpen();
+                toggles.forEach(function (t) { setOpen(t, open); });
+                syncAll();
+            });
+            tools.hidden = false;
+        }
+
+        /* 2. Le quiz */
+        var app = document.getElementById('qz');
+        var startBtn = document.getElementById('qz-start');
+        if (!app || !startBtn) return;
+
+        var questions = [];
+        var items = source.querySelectorAll('.qz-item');
+        for (var i = 0; i < items.length; i++) {
+            var a = items[i].querySelector('.qz-a');
+            var r = items[i].querySelector('.qz-r');
+            var x = items[i].querySelector('.qz-x');
+            var rep = r ? r.textContent.toLowerCase().replace(/[^a-z]/g, '') : '';
+            if (!a || !x || (rep !== 'vrai' && rep !== 'faux')) {
+                // Corrigé mal formé : on n'affiche pas le jeu, le corrigé reste lisible.
+                if (window.console) console.error('Quiz nutrition : question ' + (i + 1) + ' mal formée dans #qz-source.');
+                return;
+            }
+            questions.push({ affirmation: a, reponse: rep, explication: x });
+        }
+        if (!questions.length) return;
+
+        var qBlock   = document.getElementById('qz-question');
+        var step     = document.getElementById('qz-step');
+        var aff      = document.getElementById('qz-affirmation');
+        var choices  = Array.prototype.slice.call(app.querySelectorAll('.qz-choice'));
+        var feedback = document.getElementById('qz-feedback');
+        var icon     = document.getElementById('qz-icon');
+        var verdict  = document.getElementById('qz-verdict');
+        var expl     = document.getElementById('qz-explication');
+        var nextBtn  = document.getElementById('qz-next');
+        var result   = document.getElementById('qz-result');
+        var scoreEl  = document.getElementById('qz-score');
+        var review   = document.getElementById('qz-review');
+        var replay   = document.getElementById('qz-replay');
+        var corrige  = document.getElementById('corrige');
+
+        var current = 0;      // index de la question affichée
+        var score = 0;        // bonnes réponses de la partie en cours
+        var answered = false; // un seul point possible par question (double clic compris)
+
+        function label(rep) { return rep === 'vrai' ? 'Vrai' : 'Faux'; }
+
+        function showQuestion(n) {
+            current = n;
+            answered = false;
+            var q = questions[n];
+            step.textContent = 'Question ' + (n + 1) + ' sur ' + questions.length;
+            aff.textContent = q.affirmation.textContent;
+            choices.forEach(function (b) {
+                b.disabled = false;
+                b.classList.remove('is-chosen');
+                b.textContent = label(b.getAttribute('data-choix'));
+            });
+            feedback.hidden = true;
+            feedback.className = 'qz-feedback';
+            nextBtn.textContent = (n === questions.length - 1) ? 'Voir mon résultat' : 'Question suivante';
+            result.hidden = true;
+            qBlock.hidden = false;
+            step.focus();
+        }
+
+        function answer(btn) {
+            if (answered) return;
+            answered = true;
+            var q = questions[current];
+            var choix = btn.getAttribute('data-choix');
+            var ok = (choix === q.reponse);
+            if (ok) score++;
+
+            choices.forEach(function (b) { b.disabled = true; });
+            btn.classList.add('is-chosen');
+            var tag = document.createElement('span');
+            tag.className = 'qz-tag';
+            tag.textContent = ' ta réponse'; // espace initial : nom accessible « Vrai ta réponse »
+            btn.appendChild(tag);
+
+            feedback.className = 'qz-feedback ' + (ok ? 'is-ok' : 'is-ko');
+            icon.textContent = ok ? '✓' : '!';
+            verdict.textContent = ok ? 'Bonne réponse' : 'La bonne réponse était : ' + label(q.reponse);
+            expl.innerHTML = '';
+            var p = document.createElement('p');
+            for (var k = 0; k < q.explication.childNodes.length; k++) {
+                p.appendChild(q.explication.childNodes[k].cloneNode(true));
+            }
+            expl.appendChild(p);
+            feedback.hidden = false;
+            feedback.focus();
+        }
+
+        function showResult() {
+            qBlock.hidden = true;
+            result.hidden = false;
+            scoreEl.textContent = 'Tu as trouvé ' + score + ' ' +
+                (score > 1 ? 'bonnes réponses' : 'bonne réponse') + ' sur ' + questions.length;
+            scoreEl.focus();
+        }
+
+        function newGame() {
+            score = 0;
+            showQuestion(0);
+        }
+
+        choices.forEach(function (b) {
+            b.addEventListener('click', function () { answer(b); });
+        });
+        nextBtn.addEventListener('click', function () {
+            if (current < questions.length - 1) showQuestion(current + 1);
+            else showResult();
+        });
+        startBtn.addEventListener('click', function () {
+            startBtn.hidden = true;
+            app.hidden = false;
+            newGame();
+        });
+        replay.addEventListener('click', newGame);
+        review.addEventListener('click', function () {
+            // Après une partie, toutes les réponses s'affichent.
+            // Le lien fait défiler jusqu'au corrigé ; on y place aussi le focus clavier.
+            showAll();
+            setTimeout(function () { corrige.focus(); }, 0);
+        });
+
+        startBtn.hidden = false;
+    })();
+    </script>
+</body>
+</html>
