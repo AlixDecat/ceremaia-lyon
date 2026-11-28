@@ -42,10 +42,10 @@
         }
 
         /* ----- Quiz « Info ou intox » ----- */
-        .qz-entrees { margin: 0 0 var(--space-8); }
+        .qz-entrees { margin: 0; }
         .qz-card {
             max-width: 760px;
-            margin: 0 0 var(--space-8);
+            margin: var(--space-8) 0 0;
             padding: clamp(20px, 4vw, 32px);
             background: var(--color-surface-alt);
             border: 1px solid var(--color-border-default);
@@ -118,9 +118,8 @@
             color: var(--color-text-primary);
         }
 
-        /* Corrigé : même contenu que le quiz (le script le lit ici) */
-        #corrige { margin: 0 0 var(--space-4); color: var(--color-text-primary); }
-        .qz-corrige { list-style: none; counter-reset: qz; display: grid; gap: var(--space-3); margin: 0; padding: 0; max-width: none; }
+        /* Corrigé : même contenu que le quiz (le script le lit ici), replié sous les astuces */
+        .qz-corrige { list-style: none; counter-reset: qz; display: grid; gap: var(--space-3); margin: var(--space-6) 0 0; padding: 0; max-width: none; }
         .qz-item {
             counter-increment: qz;
             margin: 0;
@@ -134,9 +133,7 @@
         .qz-e { margin: 0; padding-left: calc(1.6em + var(--space-2)); }
         .qz-r { color: var(--color-brand-secondary); }
 
-        /* Réponses cachées une par une (boutons ajoutés par le script) */
-        .qz-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin: 0 0 var(--space-4); }
-        .qz-tools p { margin: 0; }
+        /* Bouton « Voir toutes les réponses » (affiché par le script) */
         .qz-reveal {
             position: relative;
             display: inline-flex;
@@ -160,8 +157,6 @@
         .qz-reveal:hover { color: var(--color-text-inverse); background: var(--color-brand-secondary); border-color: transparent; }
         .qz-reveal[aria-expanded="true"] { color: var(--color-text-secondary); background: transparent; border-color: var(--color-border-default); }
         .qz-reveal[aria-expanded="true"]:hover { color: var(--color-text-primary); background: rgba(124,131,255,.14); border-color: var(--color-brand-primary); }
-        .qz-item .qz-reveal { margin: var(--space-1) 0 0 calc(1.6em + var(--space-2)); }
-        .qz-reveal + .qz-e { margin-top: var(--space-3); }
 
         /* ----- Astuces : une par bloc, dans l'ordre ----- */
         .astuces { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin: 0; padding: 0; max-width: none; }
@@ -201,8 +196,8 @@
             .sos-line { padding: var(--space-3) var(--space-4); }
         }
         @media print {
-            .qz-entrees, .qz-card, .xpr-nav, .page-nav, .qz-tools, .qz-reveal { display: none !important; }
-            .qz-corrige .qz-e[hidden] { display: block !important; }
+            .qz-entrees, .qz-card, .xpr-nav, .page-nav, #qz-tools { display: none !important; }
+            .qz-corrige[hidden] { display: grid !important; }
         }
     </style>
 </head>
@@ -253,6 +248,7 @@
             <a class="chip" href="#info-intox">Info ou intox&nbsp;?</a>
             <a class="chip" href="#idees-cuisine">Idées cuisine</a>
             <a class="chip" href="#astuces">Manger sain et pas cher</a>
+            <a class="chip" href="#reponses">Les réponses du quiz</a>
             <a class="chip" href="#corticoides">Et les corticoïdes&nbsp;?</a>
             <a class="chip" href="#ressources">Ressources</a>
             <a class="chip" href="#besoin-d-aide">Besoin d'en parler&nbsp;?</a>
@@ -265,10 +261,10 @@
             <p>10 affirmations, à toi de dire si c'est vrai ou faux. Pas de chrono, et tes réponses ne sont enregistrées nulle part.</p>
             <div class="hero-cta qz-entrees">
                 <button type="button" class="btn btn-primary" id="qz-start" hidden>Jouer au quiz</button>
-                <a class="btn btn-secondary" href="#corrige">Lire les réponses</a>
+                <a class="btn btn-secondary" href="#reponses" data-ouvre-corrige>Lire les réponses</a>
             </div>
 
-            <!-- Le quiz : affiché par le script. Sans JavaScript, le corrigé ci-dessous reste lisible. -->
+            <!-- Le quiz : affiché par le script. Sans JavaScript, le corrigé (section « Les réponses du quiz », après les astuces) reste lisible. -->
             <div class="qz-card" id="qz" hidden>
                 <div id="qz-question">
                     <h3 class="qz-step" id="qz-step" tabindex="-1">Question 1 sur 10</h3>
@@ -287,64 +283,11 @@
                     <span class="eyebrow">Résultat</span>
                     <h3 class="qz-score" id="qz-score" tabindex="-1"></h3>
                     <div class="hero-cta">
-                        <a class="btn btn-secondary" href="#corrige" id="qz-review">Revoir les réponses</a>
+                        <a class="btn btn-secondary" href="#reponses" id="qz-review" data-ouvre-corrige>Revoir les réponses</a>
                         <button type="button" class="btn btn-primary" id="qz-replay">Rejouer</button>
                     </div>
                 </div>
             </div>
-
-            <!-- CORRIGÉ = source unique du quiz.
-                 Pour modifier une question, ne toucher qu'ici : affirmation (.qz-a),
-                 réponse (.qz-r, « Vrai. » ou « Faux. ») et explication (.qz-x).
-                 Texte transmis par la soignante : toute modification lui est soumise.
-                 Les boutons « Voir la réponse » sont ajoutés par le script : sans JavaScript, tout reste affiché. -->
-            <h3 id="corrige" tabindex="-1">Les réponses</h3>
-            <div class="qz-tools" id="qz-tools" hidden>
-                <p>Devine d'abord, puis affiche la réponse.</p>
-                <button type="button" class="qz-reveal" id="qz-all">Voir toutes les réponses</button>
-            </div>
-            <ol class="qz-corrige" id="qz-source" role="list">
-                <li class="qz-item">
-                    <p class="qz-a">Il n'est pas nécessaire de manger de la viande à chaque repas.</p>
-                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Notre organisme ne nécessite qu'une portion de 100&nbsp;g de viande, poisson ou œuf par jour (soit un steak, un filet de poisson, 2&nbsp;œufs). On peut aussi trouver des protéines végétales (lentilles, haricots blancs ou rouges, flageolets, pois chiches et pois cassés, amandes, avoine, quinoa).</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">Il est préférable de prendre des boissons light pour maigrir.</p>
-                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Bien que sans sucre, elles entretiennent le goût sucré et incitent à consommer des produits sucrés.</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">Sauter les repas fait maigrir.</p>
-                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">L'organisme est en manque&nbsp;: au moment d'un nouvel apport alimentaire il augmentera sa constitution de réserve (et donc de graisse). Cela crée des déséquilibres alimentaires.</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">Les légumes surgelés peuvent être aussi intéressants sur le plan nutritionnel que les légumes frais.</p>
-                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Les légumes surgelés sont souvent surgelés rapidement après récolte et conservent une grande partie de leurs nutriments. Ils sont tout à fait intéressants au quotidien.</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">L'alcool fait grossir.</p>
-                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Un gramme d'alcool = 7&nbsp;kcal alors qu'un gramme de glucide = 4&nbsp;kcal.</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">Prendre des vitamines en complément permet d'éviter de tomber malade.</p>
-                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Les compléments vitaminiques ne sont pas des boucliers anti-maladies. Ils peuvent être utiles dans certaines situations spécifiques, mais ne remplacent pas une alimentation variée et ne préviennent pas systématiquement les infections.</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">Les jus de fruits peuvent m'apporter ma ration de fruits&nbsp;?</p>
-                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Même 100&nbsp;% pur jus, sans sucre ajouté, cela ne compte pas comme une portion de fruit dans les repères officiels français car très sucrés et pauvres en fibres.</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">Manger du gras fait forcément grossir.</p>
-                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Les lipides sont indispensables pour les cellules, notamment du cerveau. Il faut plutôt privilégier les graisses d'origine végétale (huile d'olive, de colza, de noix) qu'animale (beurre) et en prendre en petite quantité, chaque jour.</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">Manger lentement peut aider à mieux percevoir les sensations de satiété (= quand on n'a plus faim).</p>
-                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Manger lentement, en se concentrant sur le repas sans distraction, va permettre au cerveau de mieux nous informer quand il est temps d'arrêter de manger. Et en plus ça permet de mieux déguster&nbsp;!</span></p>
-                </li>
-                <li class="qz-item">
-                    <p class="qz-a">Le petit-déjeuner est le repas le plus important de la journée&nbsp;: si je le saute, c'est mauvais pour ma santé.</p>
-                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Le petit-déjeuner n'est pas une obligation universelle. Dans ce cas pense à prendre une tranche de pain/fruits secs ou fruit pour la matinée plutôt qu'une barre de céréales sucrée.</span></p>
-                </li>
-            </ol>
         </section>
 
         <!-- II. IDÉES CUISINE -->
@@ -399,7 +342,65 @@
             </ol>
         </section>
 
-        <!-- IV. CORTICOÏDES : ENCADRÉ -->
+        <!-- IV. LES RÉPONSES DU QUIZ : corrigé replié -->
+        <section id="reponses">
+            <span class="eyebrow">Corrigé</span>
+            <h2 id="corrige" tabindex="-1">Les réponses du quiz</h2>
+            <p>Les 10 affirmations, avec la bonne réponse et son explication.</p>
+            <div class="res-links" id="qz-tools" hidden>
+                <button type="button" class="qz-reveal" id="qz-all" aria-expanded="false" aria-controls="qz-source">Voir toutes les réponses</button>
+            </div>
+
+            <!-- CORRIGÉ = source unique du quiz.
+                 Pour modifier une question, ne toucher qu'ici : affirmation (.qz-a),
+                 réponse (.qz-r, « Vrai. » ou « Faux. ») et explication (.qz-x).
+                 Texte transmis par la soignante : toute modification lui est soumise.
+                 Le script replie la liste derrière « Voir toutes les réponses » : sans JavaScript, tout reste affiché. -->
+            <ol class="qz-corrige" id="qz-source" role="list">
+                <li class="qz-item">
+                    <p class="qz-a">Il n'est pas nécessaire de manger de la viande à chaque repas.</p>
+                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Notre organisme ne nécessite qu'une portion de 100&nbsp;g de viande, poisson ou œuf par jour (soit un steak, un filet de poisson, 2&nbsp;œufs). On peut aussi trouver des protéines végétales (lentilles, haricots blancs ou rouges, flageolets, pois chiches et pois cassés, amandes, avoine, quinoa).</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Il est préférable de prendre des boissons light pour maigrir.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Bien que sans sucre, elles entretiennent le goût sucré et incitent à consommer des produits sucrés.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Sauter les repas fait maigrir.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">L'organisme est en manque&nbsp;: au moment d'un nouvel apport alimentaire il augmentera sa constitution de réserve (et donc de graisse). Cela crée des déséquilibres alimentaires.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Les légumes surgelés peuvent être aussi intéressants sur le plan nutritionnel que les légumes frais.</p>
+                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Les légumes surgelés sont souvent surgelés rapidement après récolte et conservent une grande partie de leurs nutriments. Ils sont tout à fait intéressants au quotidien.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">L'alcool fait grossir.</p>
+                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Un gramme d'alcool = 7&nbsp;kcal alors qu'un gramme de glucide = 4&nbsp;kcal.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Prendre des vitamines en complément permet d'éviter de tomber malade.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Les compléments vitaminiques ne sont pas des boucliers anti-maladies. Ils peuvent être utiles dans certaines situations spécifiques, mais ne remplacent pas une alimentation variée et ne préviennent pas systématiquement les infections.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Les jus de fruits peuvent m'apporter ma ration de fruits&nbsp;?</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Même 100&nbsp;% pur jus, sans sucre ajouté, cela ne compte pas comme une portion de fruit dans les repères officiels français car très sucrés et pauvres en fibres.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Manger du gras fait forcément grossir.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Les lipides sont indispensables pour les cellules, notamment du cerveau. Il faut plutôt privilégier les graisses d'origine végétale (huile d'olive, de colza, de noix) qu'animale (beurre) et en prendre en petite quantité, chaque jour.</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Manger lentement peut aider à mieux percevoir les sensations de satiété (= quand on n'a plus faim).</p>
+                    <p class="qz-e"><strong class="qz-r">Vrai.</strong> <span class="qz-x">Manger lentement, en se concentrant sur le repas sans distraction, va permettre au cerveau de mieux nous informer quand il est temps d'arrêter de manger. Et en plus ça permet de mieux déguster&nbsp;!</span></p>
+                </li>
+                <li class="qz-item">
+                    <p class="qz-a">Le petit-déjeuner est le repas le plus important de la journée&nbsp;: si je le saute, c'est mauvais pour ma santé.</p>
+                    <p class="qz-e"><strong class="qz-r">Faux.</strong> <span class="qz-x">Le petit-déjeuner n'est pas une obligation universelle. Dans ce cas pense à prendre une tranche de pain/fruits secs ou fruit pour la matinée plutôt qu'une barre de céréales sucrée.</span></p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- V. CORTICOÏDES : ENCADRÉ -->
         <section id="corticoides" class="encadre">
             <span class="eyebrow">Ton traitement</span>
             <h2>Et les corticoïdes dans tout ça&nbsp;?</h2>
@@ -408,7 +409,7 @@
             </div>
         </section>
 
-        <!-- V. RESSOURCES -->
+        <!-- VI. RESSOURCES -->
         <section id="ressources">
             <span class="eyebrow">Pour aller plus loin</span>
             <h2>Ressources</h2>
@@ -430,7 +431,7 @@
             </div>
         </section>
 
-        <!-- VI. BESOIN D'AIDE -->
+        <!-- VII. BESOIN D'AIDE -->
         <section id="besoin-d-aide">
             <span class="eyebrow">Besoin d'en parler&nbsp;?</span>
             <h2>Besoin d'aide&nbsp;? Des questions&nbsp;? Des problèmes&nbsp;?</h2>
@@ -496,52 +497,31 @@
         var source = document.getElementById('qz-source');
         if (!source) return;
 
-        /* 1. Corrigé : chaque réponse est cachée derrière son bouton « Voir la réponse ».
-              Sans JavaScript, rien n'est caché. */
-        var toggles  = [];
-        var tools    = document.getElementById('qz-tools');
-        var allBtn   = document.getElementById('qz-all');
+        /* 1. Corrigé : replié derrière « Voir toutes les réponses », sous les astuces.
+              Sans JavaScript, il reste affiché. */
+        var tools   = document.getElementById('qz-tools');
+        var allBtn  = document.getElementById('qz-all');
+        var corrige = document.getElementById('corrige');
 
-        function setOpen(t, open) {
-            t.panel.hidden = !open;
-            t.btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            t.btn.textContent = open ? 'Cacher la réponse' : 'Voir la réponse';
-        }
-        function allOpen() {
-            return toggles.every(function (t) { return !t.panel.hidden; });
-        }
-        function syncAll() {
-            if (allBtn) allBtn.textContent = allOpen() ? 'Cacher toutes les réponses' : 'Voir toutes les réponses';
-        }
-        function showAll() {
-            toggles.forEach(function (t) { setOpen(t, true); });
-            syncAll();
-        }
-
-        Array.prototype.forEach.call(source.querySelectorAll('.qz-item'), function (item, n) {
-            var aff = item.querySelector('.qz-a');
-            var rep = item.querySelector('.qz-e');
-            if (!aff || !rep) return;
-            aff.id = aff.id || 'qz-a-' + (n + 1);
-            rep.id = rep.id || 'qz-e-' + (n + 1);
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'qz-reveal';
-            btn.setAttribute('aria-controls', rep.id);
-            btn.setAttribute('aria-describedby', aff.id); // le lecteur d'écran dit de quelle affirmation il s'agit
-            item.insertBefore(btn, rep);
-            var t = { btn: btn, panel: rep };
-            toggles.push(t);
-            setOpen(t, false);
-            btn.addEventListener('click', function () { setOpen(t, t.panel.hidden); syncAll(); });
-        });
-        if (toggles.length && tools && allBtn) {
-            allBtn.addEventListener('click', function () {
-                var open = !allOpen();
-                toggles.forEach(function (t) { setOpen(t, open); });
-                syncAll();
-            });
+        if (tools && allBtn && corrige) {
+            var setCorrige = function (open) {
+                source.hidden = !open;
+                allBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                allBtn.textContent = open ? 'Cacher les réponses' : 'Voir toutes les réponses';
+            };
+            setCorrige(false);
             tools.hidden = false;
+            allBtn.addEventListener('click', function () { setCorrige(source.hidden); });
+
+            // « Lire les réponses » (en haut) et « Revoir les réponses » (après une partie) :
+            // le lien fait défiler jusqu'au corrigé, on le déplie et on y place le focus clavier.
+            Array.prototype.forEach.call(document.querySelectorAll('[data-ouvre-corrige]'), function (lien) {
+                lien.addEventListener('click', function () {
+                    setCorrige(true);
+                    // preventScroll : ne pas couper le défilement doux vers la section
+                    setTimeout(function () { corrige.focus({ preventScroll: true }); }, 0);
+                });
+            });
         }
 
         /* 2. Le quiz */
@@ -576,9 +556,7 @@
         var nextBtn  = document.getElementById('qz-next');
         var result   = document.getElementById('qz-result');
         var scoreEl  = document.getElementById('qz-score');
-        var review   = document.getElementById('qz-review');
         var replay   = document.getElementById('qz-replay');
-        var corrige  = document.getElementById('corrige');
 
         var current = 0;      // index de la question affichée
         var score = 0;        // bonnes réponses de la partie en cours
@@ -659,12 +637,7 @@
             newGame();
         });
         replay.addEventListener('click', newGame);
-        review.addEventListener('click', function () {
-            // Après une partie, toutes les réponses s'affichent.
-            // Le lien fait défiler jusqu'au corrigé ; on y place aussi le focus clavier.
-            showAll();
-            setTimeout(function () { corrige.focus(); }, 0);
-        });
+        // « Revoir les réponses » : géré avec « Lire les réponses » (data-ouvre-corrige, plus haut).
 
         startBtn.hidden = false;
     })();
