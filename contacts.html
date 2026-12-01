@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contacts et Consultations · CEREMAIA Lyon</title>
+    <title>Contact · CEREMAIA Lyon</title>
     <link rel="stylesheet" href="styles.css?v=8">
     <style>
         .section-with-image {
@@ -25,6 +25,15 @@
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-sm);
         }
+        /* Cartes Contact et Consultations */
+        .site-card .site-name { margin: 0 0 var(--space-3); color: var(--color-text-secondary); }
+        .site-card dl { margin: 0; }
+        .site-card dl div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-bottom: var(--space-2); }
+        .site-card dt { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+        .site-card dd { margin: 0; }
+        .site-card .tel { font-weight: var(--font-weight-bold); white-space: nowrap; }
+        .site-card .btn { margin-top: var(--space-4); }
+        .site-card .feature-note { margin-top: var(--space-3); font-size: var(--font-size-small); line-height: var(--line-height-small); }
     </style>
 </head>
 <body>
@@ -40,59 +49,72 @@
                 <li><a href="recherche.html">La Recherche</a></li>
                 <li><a href="actualites.html">Actualités et événements</a></li>
                 <li><a href="ado-xpr.html">L'ado-XPR (Espace jeunes)</a></li>
-                <li><a href="contacts.html" class="active">Contacts et Consultations</a></li>
+                <li><a href="contacts.html" class="active">Contact</a></li>
             </ul>
         </nav>
     </header>
     <main>
         <section class="section-with-image">
-           <div class="section-content">
+            <div class="section-content">
+                <h1>Contact</h1>
+                <p>Nous contacter, prendre rendez-vous, vous repérer dans nos hôpitaux… tout est là&nbsp;!</p>
+            </div>
+            <div class="section-image">
+                <img src="images/utiles.jpg" alt="Illustration : contact et consultations">
+            </div>
+        </section>
 
-            <h1>Contacts et Consultations</h1>
-           
+        <!-- NOUS CONTACTER : téléphone et e-mail de chaque site -->
+        <section id="contact">
+            <span class="eyebrow">Nous contacter</span>
+            <h2>Téléphone et e-mail</h2>
+            <div class="feature-grid">
+                <div class="feature-card site-card">
+                    <h3>Adulte ou adolescent</h3>
+                    <p class="site-name">Service de Médecine Interne · Hôpital de la Croix-Rousse, Lyon</p>
+                    <dl>
+                        <div><dt>Téléphone&nbsp;:</dt><dd><a class="tel" href="tel:+33472071340">04 72 07 13 40</a></dd></div>
+                        <div><dt>E-mail&nbsp;:</dt><dd><a href="mailto:ceremaia.lyon@chu-lyon.fr">ceremaia.lyon@chu-lyon.fr</a></dd></div>
+                    </dl>
+                </div>
+                <div class="feature-card site-card">
+                    <h3>Enfant</h3>
+                    <p class="site-name">Service de Néphrologie-Rhumatologie-Dermatologie Pédiatrique · Hôpital Femme-Mère-Enfant, Bron</p>
+                    <dl>
+                        <div><dt>Téléphone&nbsp;:</dt><dd><a class="tel" href="tel:+33427856126">04 27 85 61 26</a></dd></div>
+                        <div><dt>E-mail&nbsp;:</dt><dd><a href="mailto:ceremaia.lyon@chu-lyon.fr">ceremaia.lyon@chu-lyon.fr</a></dd></div>
+                    </dl>
+                </div>
+            </div>
+        </section>
 
-<p>Nous contacter, prendre rendez-vous, vous repérer dans nos hôpitaux... tout est là !</p>
-
- </div>
-<div class="section-image">
-<img src="images/utiles.jpg" alt="Illustration : contact et consultations">
- </div> 	
-
-</section>
-<section>
-            <h2>Adulte ou Adolescent (à partir de 16 ans, accompagné du représentant légal)</h2>
-		<p>Pour toute information ou prise de rendez-vous, vous pouvez nous contacter à l'adresse suivante :</p>
-            <ul>
-                <li>Service de Médecine Interne, Hôpital de la Croix-Rousse, HCL, Lyon</li>
-                <li>Adresse : 103 Grande Rue de la Croix-Rousse, 69004 Lyon, France</li>
-                <li>Téléphone : 04 26 73 26 36 </li>
-                <li>Email : <a href="mailto:ceremaia.lyon@chu-lyon.fr">ceremaia.lyon@chu-lyon.fr</a></li>
-            </ul>
-		
- 
-            <h3>Prise de Rendez-vous et infos pratiques</h3>
-            <ul>
-                <li>Pour prendre rendez-vous, veuillez utiliser le lien suivant : <a href="https://myhcl.sante-ra.fr/Espacepublic/rendezvous.aspx?CR=24091">Prise de rendez-vous en ligne</a>.</li>
-                <li>Pour plus d'informations pratiques, veuillez consulter <a href="https://www.chu-lyon.fr/hopital-de-la-croix-rousse-plan-et-informations-pratiques">cette page</a>.</li>
-            </ul>
-	<p> <strong><i>Attention : Visites dans le service possibles uniquement entre 12h et 20h</i></strong>.</p>
-</section>
-<section>
-		<h2>Enfants (jusqu'à 18 ans, accompagné du représentant légal)</h2>
-		<p>Pour toute information ou prise de rendez-vous, vous pouvez nous contacter à l'adresse suivante :</p>
-            <ul>
-                <li>Service de Néphrologie-Rhumatologie-Dermatologie Pédiatrique, Hôpital Femme-Mère-Enfant, HCL, Bron</li>
-                <li>Adresse : 59 Boulevard Pinel, 69677 Bron, France</li>
-                <li>Téléphone : 04 27 85 61 26 </li>
-                <li>Email : <a href="mailto:ceremaia.lyon@chu-lyon.fr">ceremaia.lyon@chu-lyon.fr</a></li>
-            </ul>
-       
-             <h3>Prise de Rendez-vous et infos pratiques</h3>
-             <ul>
-                 <li>Pour prendre rendez-vous, veuillez utiliser le lien suivant : <a href="https://myhcl.sante-ra.fr/Espacepublic/rendezvous.aspx?CR=31415">Prise de rendez-vous en ligne</a>.</li>
-                 <li>Pour plus d'informations pratiques, veuillez consulter <a href="https://www.chu-lyon.fr/groupement-hospitalier-est-plan-et-informations-pratiques">cette page</a>.</li>
-             </ul>
-
+        <!-- CONSULTATIONS : les deux sites -->
+        <section id="consultations">
+            <span class="eyebrow">Consultations</span>
+            <h2>Prendre rendez-vous</h2>
+            <div class="feature-grid">
+                <div class="feature-card site-card">
+                    <h3>Adulte ou adolescent</h3>
+                    <p class="site-name">À partir de 16 ans, accompagné du représentant légal</p>
+                    <dl>
+                        <div><dt>Service&nbsp;:</dt><dd>Médecine Interne, Hôpital de la Croix-Rousse, HCL</dd></div>
+                        <div><dt>Adresse&nbsp;:</dt><dd>103 Grande Rue de la Croix-Rousse, 69004 Lyon</dd></div>
+                        <div><dt>Infos pratiques&nbsp;:</dt><dd><a href="https://www.chu-lyon.fr/hopital-de-la-croix-rousse-plan-et-informations-pratiques" target="_blank" rel="noopener">plan et accès →</a></dd></div>
+                    </dl>
+                    <a class="btn btn-primary" href="https://myhcl.sante-ra.fr/Espacepublic/rendezvous.aspx?CR=24091" target="_blank" rel="noopener">Prendre rendez-vous en ligne</a>
+                    <p class="feature-note"><strong>Visites dans le service possibles uniquement entre 12&nbsp;h et 20&nbsp;h.</strong></p>
+                </div>
+                <div class="feature-card site-card">
+                    <h3>Enfant</h3>
+                    <p class="site-name">Jusqu'à 18 ans, accompagné du représentant légal</p>
+                    <dl>
+                        <div><dt>Service&nbsp;:</dt><dd>Néphrologie-Rhumatologie-Dermatologie Pédiatrique, Hôpital Femme-Mère-Enfant, HCL</dd></div>
+                        <div><dt>Adresse&nbsp;:</dt><dd>59 boulevard Pinel, 69677 Bron</dd></div>
+                        <div><dt>Infos pratiques&nbsp;:</dt><dd><a href="https://www.chu-lyon.fr/groupement-hospitalier-est-plan-et-informations-pratiques" target="_blank" rel="noopener">plan et accès →</a></dd></div>
+                    </dl>
+                    <a class="btn btn-primary" href="https://myhcl.sante-ra.fr/Espacepublic/rendezvous.aspx?CR=31415" target="_blank" rel="noopener">Prendre rendez-vous en ligne</a>
+                </div>
+            </div>
         </section>
     </main>
     <footer class="site-footer">
@@ -115,7 +137,7 @@
                 <h2>Contact</h2>
                 <ul>
                     <li>Hôpital de la Croix-Rousse, Lyon</li>
-                    <li>04 26 73 26 36</li>
+                    <li>04 72 07 13 40</li>
                     <li><a href="mailto:ceremaia.lyon@chu-lyon.fr">ceremaia.lyon@chu-lyon.fr</a></li>
                 </ul>
             </div>
