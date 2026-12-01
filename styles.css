@@ -1128,3 +1128,256 @@ a.xpr-tile:hover { text-decoration: none; }
     color: var(--color-text-primary);
     white-space: pre-wrap;
 }
+
+/* ============================================================
+   REPORTAGE PHOTO · Summer School (summer-school.html, galerie.js)
+   Additif : n'affecte que les pages qui utilisent ces classes.
+   Mosaïque sur 12 colonnes, photos recadrées (object-fit) ;
+   --pos ajuste le cadrage photo par photo.
+   ============================================================ */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0; border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.rp-edition { scroll-margin-top: var(--space-4); }
+.rp-date {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-6);
+}
+
+/* Une : texte + grande photo */
+.rp-une {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+}
+.rp-une .rp-shot { aspect-ratio: 4 / 3; }
+@media (min-width: 768px) {
+    .rp-une { grid-template-columns: 5fr 6fr; gap: var(--space-8); }
+    .rp-une .rp-shot { aspect-ratio: 4 / 5; }
+}
+.rp-une-texte p:last-child { margin-bottom: 0; }
+
+/* Chapitres de la journée */
+.rp-chapitre { margin-top: var(--space-12); }
+.rp-chapitre h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    font-size: 20px;
+    color: var(--color-text-primary);
+}
+.rp-num {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 32px; height: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--gradient-brand);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Mosaïque */
+.rp-mosaique {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: 112px;
+    grid-auto-flow: dense;
+    gap: var(--space-3);
+}
+.t-grand { grid-column: span 6;  grid-row: span 4; }
+.t-haut  { grid-column: span 3;  grid-row: span 4; }
+.t-moyen { grid-column: span 4;  grid-row: span 3; }
+.t-bande { grid-column: span 12; grid-row: span 3; }
+
+/* Mosaïque compacte (photos 2024-2025, 640 px : jamais affichées plus grand) */
+.rp-mosaique.is-compacte {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-auto-rows: 120px;
+}
+.is-compacte .rp-shot { grid-column: span 1; grid-row: span 1; }
+.is-compacte .t-p { grid-row: span 2; }
+.is-compacte .t-l { grid-column: span 2; grid-row: span 2; }
+
+@media (max-width: 1023px) {
+    .rp-mosaique { grid-auto-rows: 88px; }
+}
+@media (max-width: 767px) {
+    .rp-chapitre { margin-top: var(--space-10); }
+    .rp-mosaique { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 96px; gap: var(--space-2); }
+    .t-grand, .t-bande { grid-column: span 2; grid-row: span 3; }
+    .t-haut, .t-moyen  { grid-column: span 1; grid-row: span 3; }
+    .rp-mosaique.is-compacte { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 110px; }
+}
+
+/* Une photo de la mosaïque */
+.rp-shot {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-alt);
+}
+.rp-open {
+    display: block;
+    width: 100%; height: 100%;
+    padding: 0; border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+.rp-open:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+.rp-shot img {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: var(--pos, 50% 50%);
+    transition: transform 700ms var(--motion-easing-standard);
+}
+.rp-shot:hover img,
+.rp-open:focus-visible img { transform: scale(1.04); }
+.rp-shot figcaption {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: var(--space-8) var(--space-3) var(--space-2);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    background: linear-gradient(to top, rgba(10,9,34,.88) 0%, rgba(10,9,34,.55) 55%, transparent 100%);
+    pointer-events: none;
+}
+.is-compacte figcaption {
+    padding-top: var(--space-6);
+    font-size: var(--font-size-meta);
+}
+
+/* Bloc final « À suivre » */
+.rp-suite {
+    display: grid;
+    gap: var(--space-5);
+    align-items: center;
+    margin-top: var(--space-12);
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-default);
+    background: var(--gradient-card);
+}
+.rp-suite .rp-shot { aspect-ratio: 4 / 3; }
+.rp-suite h3 { margin: 0 0 var(--space-2); color: var(--color-text-primary); }
+.rp-suite p:last-child { margin-bottom: 0; }
+.rp-suite .rp-date { margin-bottom: var(--space-3); }
+@media (min-width: 768px) {
+    .rp-suite { grid-template-columns: 220px 1fr; gap: var(--space-8); }
+    .rp-suite .rp-shot { aspect-ratio: 3 / 4; }
+}
+
+/* Apparition au défilement (classe posée par galerie.js) */
+.rp-anim .rp-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 800ms var(--motion-easing-standard),
+                transform 800ms var(--motion-easing-standard);
+    transition-delay: calc(var(--i, 0) * 100ms);
+}
+.rp-anim .rp-reveal.is-visible { opacity: 1; transform: none; }
+/* Photo de une : léger zoom arrière, façon ouverture de reportage */
+.rp-anim .rp-une .rp-shot.is-visible img { animation: rp-ouverture 9s var(--motion-easing-standard) both; }
+@keyframes rp-ouverture { from { transform: scale(1.12); } to { transform: scale(1); } }
+
+/* Visionneuse */
+html:has(.rp-visionneuse[open]) { overflow: hidden; }
+.rp-visionneuse {
+    width: 100vw; height: 100vh; height: 100dvh;
+    max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: rgba(6,5,22,.96);
+    color: var(--color-text-primary);
+}
+.rp-visionneuse::backdrop { background: rgba(0,0,0,.6); }
+.rp-v-figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+    padding: var(--space-16) var(--space-16) var(--space-5);
+    gap: var(--space-3);
+}
+.rp-v-cadre {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rp-v-cadre img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    transition: opacity var(--motion-duration-slow) var(--motion-easing-standard);
+}
+.rp-v-cadre img.is-chargement { opacity: 0; }
+.rp-v-figure figcaption {
+    text-align: center;
+    font-size: var(--font-size-body);
+    color: var(--color-text-primary);
+}
+.rp-v-compteur { margin-left: var(--space-2); font-size: var(--font-size-small); color: var(--color-text-muted); }
+.rp-v-btn {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 48px; height: 48px;
+    padding: 0 0 4px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-default);
+    background: rgba(28,25,66,.85);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-base);
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-base) var(--motion-easing-standard),
+                border-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+.rp-v-btn:hover { background: var(--color-surface-hover); border-color: var(--color-accent-violet-soft); }
+.rp-v-fermer { top: var(--space-3); right: var(--space-3); }
+.rp-v-prec   { left: var(--space-3);  top: 50%; transform: translateY(-50%); }
+.rp-v-suiv   { right: var(--space-3); top: 50%; transform: translateY(-50%); }
+@media (max-width: 767px) {
+    .rp-v-figure { padding: var(--space-16) var(--space-3) 88px; }
+    .rp-v-prec, .rp-v-suiv { top: auto; bottom: var(--space-5); transform: none; }
+    .rp-v-prec { left: calc(50% - 60px); }
+    .rp-v-suiv { right: calc(50% - 60px); }
+}
+
+/* Vignette « reportage » sur la page Actualités */
+.rp-teaser {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: var(--space-4);
+    align-items: center;
+    margin-bottom: var(--space-5);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-default);
+    background: var(--color-surface-alt);
+    color: var(--color-text-primary);
+    transition: border-color var(--motion-duration-base) var(--motion-easing-standard),
+                background-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+.rp-teaser:hover { text-decoration: none; color: var(--color-text-primary); border-color: var(--color-accent-violet-soft); background: var(--color-surface-hover); }
+.rp-teaser img { width: 96px; height: 96px; object-fit: cover; border-radius: var(--radius-md); }
+.rp-teaser .eyebrow { margin-bottom: var(--space-1); }
+.rp-teaser strong { display: block; font-family: var(--font-family-display); font-size: var(--font-size-h3); line-height: var(--line-height-h3); }
+.rp-teaser .small { display: block; margin-top: var(--space-1); }
