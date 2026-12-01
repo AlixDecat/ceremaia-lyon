@@ -1245,21 +1245,6 @@ a.xpr-tile:hover { text-decoration: none; }
 }
 .rp-shot:hover img,
 .rp-open:focus-visible img { transform: scale(1.04); }
-.rp-shot figcaption {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    padding: var(--space-8) var(--space-3) var(--space-2);
-    font-size: var(--font-size-small);
-    line-height: var(--line-height-small);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
-    background: linear-gradient(to top, rgba(10,9,34,.88) 0%, rgba(10,9,34,.55) 55%, transparent 100%);
-    pointer-events: none;
-}
-.is-compacte figcaption {
-    padding-top: var(--space-6);
-    font-size: var(--font-size-meta);
-}
 
 /* Bloc final « À suivre » */
 .rp-suite {
@@ -1332,7 +1317,7 @@ html:has(.rp-visionneuse[open]) { overflow: hidden; }
     font-size: var(--font-size-body);
     color: var(--color-text-primary);
 }
-.rp-v-compteur { margin-left: var(--space-2); font-size: var(--font-size-small); color: var(--color-text-muted); }
+.rp-v-compteur { font-size: var(--font-size-small); color: var(--color-text-muted); }
 .rp-v-btn {
     position: absolute;
     display: grid;

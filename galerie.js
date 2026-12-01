@@ -3,7 +3,7 @@
    1. Les photos apparaissent en douceur au défilement.
    2. Un clic ouvre la visionneuse : flèches, clavier, balayage.
    Aucune bibliothèque externe. Sans JavaScript, les photos
-   restent visibles avec leur légende.
+   restent visibles.
    ============================================================ */
 (function () {
     var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +38,6 @@
         if (!dlg || typeof dlg.showModal !== 'function') return;
 
         var img = dlg.querySelector('.rp-v-cadre img');
-        var legende = dlg.querySelector('.rp-v-legende');
         var compteur = dlg.querySelector('.rp-v-compteur');
         var serie = [], index = 0, declencheur = null, ignorerClic = false;
 
@@ -50,14 +49,11 @@
         function afficher(i) {
             index = (i + serie.length) % serie.length;
             var b = serie[index];
-            var fig = b.closest('figure');
-            var cap = fig && fig.querySelector('figcaption');
 
             img.classList.add('is-chargement');
             img.onload = function () { img.classList.remove('is-chargement'); };
             img.src = source(b);
             img.alt = b.querySelector('img').alt;
-            legende.textContent = cap ? cap.textContent.trim() : '';
             compteur.textContent = (index + 1) + ' / ' + serie.length;
 
             // Précharge la photo suivante
