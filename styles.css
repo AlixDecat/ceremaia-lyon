@@ -1366,3 +1366,32 @@ html:has(.rp-visionneuse[open]) { overflow: hidden; }
 .rp-teaser .eyebrow { margin-bottom: var(--space-1); }
 .rp-teaser strong { display: block; font-family: var(--font-family-display); font-size: var(--font-size-h3); line-height: var(--line-height-h3); }
 .rp-teaser .small { display: block; margin-top: var(--space-1); }
+
+/* Actu « ateliers en visio 15-25 ans » : affiche à gauche, infos à droite */
+.actu-atelier {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: var(--space-6);
+    align-items: start;
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+.actu-atelier figure { margin: 0; }
+.actu-atelier figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-default);
+}
+.actu-atelier figcaption { margin-top: var(--space-2); font-size: var(--font-size-small); text-align: center; }
+.actu-atelier h3 { margin-top: 0; }
+.actu-atelier .is-past { color: var(--color-text-muted); }
+.actu-inscription { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.actu-inscription p { margin: 0; }
+.actu-code { color: var(--color-text-primary); letter-spacing: .08em; }
+@media (max-width: 640px) {
+    .actu-atelier { grid-template-columns: 1fr; }
+    .actu-atelier figure { max-width: 240px; }
+}
